@@ -1,0 +1,237 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PTZ experiments | Code and results</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f9fa;color:#193146;font:16px/1.65 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:3em 5%;background:white;border-top:6px solid #08766e}h1,h2,h3{line-height:1.28;letter-spacing:-.02em}h1{font-size:clamp(28px,4vw,40px)}h2{border-top:1px solid #b6ccd3;padding-top:1.2em;margin-top:1.65em;scroll-margin-top:12px}h3{color:#08665e;margin:1.5em 0 .6em}h4{margin-bottom:.5em}a{color:#125d8b;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:#0a786a}code{font: .89em/1.6 Consolas,monospace;overflow-wrap:anywhere}ul{list-style:none;padding:0}li{padding:.32em 0}li strong{display:inline-block;min-width:12em}#contents+ul{background:#f0f6f6;padding:14px 22px;border-left:3px solid #08766e}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.93em}th,td{white-space:nowrap;text-align:left;padding:9px;border-bottom:1px solid #ccdcdf}th{background:#17465a;color:white}tr:nth-child(even){background:#f5f9fa}footer{margin-top:3em} @media(max-width:650px){li strong{display:block}main{padding-top:1em}}@media print{h2,h3,h4{break-after:avoid}main{padding:0}body{font-size:11px}table{break-inside:avoid}}</style><main><h1>Multi-target PTZ capture and cross-view counting</h1>
+<p>This guide follows the manuscript section by section. Each entry links the experiment code to its recorded outputs. Start with the tables, figures, and summaries to inspect the results without running the code.</p>
+<p><strong>Hardware</strong>  Hikvision DS-2PT7D40IW-DE/C pan–tilt–zoom (PTZ) camera and an RK3528 edge device.</p>
+<p><strong>Navigation</strong>  All file links are relative to this guide. If a cloud preview disables links, download the complete folder, preserve its structure, and open <code>index.html</code> locally. The paths shown below also identify each file in the archive.</p>
+<h2 id="contents">Contents</h2>
+<ul>
+<li><a href="#section-4-1-1">4.1.1 Verification of One-Time PTZ Device Profiling</a></li>
+<li><a href="#section-4-1-2">4.1.2 End-to-end performance and resource consumption</a></li>
+<li><a href="#section-4-2-1">4.2.1 Evaluation of single-target layered modeling</a></li>
+<li><a href="#section-4-2-2">4.2.2 Evaluation of overlap-feasible candidate generation</a></li>
+<li><a href="#section-4-2-3">4.2.3 Evaluation of compact capture set organization</a></li>
+<li><a href="#section-4-2-4">4.2.4 Validation of candidate generation and capture set organization</a></li>
+<li><a href="#section-4-3">4.3 Evaluation of PTZ capture planning</a></li>
+<li><a href="#section-4-4">4.4 Field evaluation of multi-target capture</a></li>
+<li><a href="#section-4-5">4.5 Evaluation of cross-view counting</a></li>
+</ul>
+<p><a id="section-4-1-1"></a></p>
+<h2>4.1.1 Verification of One-Time PTZ Device Profiling</h2>
+<h3>Pan and tilt accuracy</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./run_pt_angular_validation.py"><code>run_pt_angular_validation.py</code></a></li>
+<li><strong>Results</strong>  <a href="./pt_angular_validation_results_continuous/"><code>pt_angular_validation_results_continuous/</code></a></li>
+<li><strong>Summary</strong>  <a href="./pt_angular_validation_results_continuous/20261019_213515/summary.csv"><code>pt_angular_validation_results_continuous/20261019_213515/summary.csv</code></a></li>
+<li><strong>Pointing errors</strong>  <a href="./pt_angular_validation_results_continuous/20261019_213515/table_pointing_error.tex"><code>pt_angular_validation_results_continuous/20261019_213515/table_pointing_error.tex</code></a></li>
+</ul>
+<h3>Zoom strategies</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./zoom_test_multi_strategy_two_aruco_roi.py"><code>zoom_test_multi_strategy_two_aruco_roi.py</code></a></li>
+<li><strong>Results</strong>  <a href="./zoom_test_multi_strategy/"><code>zoom_test_multi_strategy/</code></a></li>
+<li><strong>Zoom measurements</strong>  <a href="./zoom_test_multi_strategy/20261203_133810/zoom_results.csv"><code>zoom_test_multi_strategy/20261203_133810/zoom_results.csv</code></a></li>
+<li><strong>Zoom measurements</strong>  <a href="./zoom_test_multi_strategy/20261203_171631/zoom_results.csv"><code>zoom_test_multi_strategy/20261203_171631/zoom_results.csv</code></a></li>
+<li><strong>Supplementary measurements</strong>  <a href="./zoom_test_multi_strategy/20261203_171631/zoom_results_supplement.csv"><code>zoom_test_multi_strategy/20261203_171631/zoom_results_supplement.csv</code></a></li>
+</ul>
+<h3>Capture time model</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./ptz_fitting_res/%E5%AF%B9%E6%AF%94/capture_time_profiling.py"><code>ptz_fitting_res/对比/capture_time_profiling.py</code></a></li>
+<li><strong>Parity and residual plot</strong>  <a href="./ptz_fitting_res/%E5%AF%B9%E6%AF%94/ptz_metrics_out/fig_total_parity_residual.png"><code>ptz_fitting_res/对比/ptz_metrics_out/fig_total_parity_residual.png</code></a></li>
+</ul>
+<p><a id="section-4-1-2"></a></p>
+<h2>4.1.2 End-to-end performance and resource consumption</h2>
+<p>The capture program and both viewpoint planners share a parent directory for deployment. The two methods store their experimental outputs in the same results directory linked below.</p>
+<h3>Task duration and energy consumption</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./duration%26energy_consumption/Edge_multi-target_capture/simple_capture_v3.py"><code>duration&amp;energy_consumption/Edge_multi-target_capture/simple_capture_v3.py</code></a></li>
+<li><strong>Shared results</strong>  <a href="./duration%26energy_consumption/Edge_multi-target_capture/simple_results_v3/"><code>duration&amp;energy_consumption/Edge_multi-target_capture/simple_results_v3/</code></a></li>
+</ul>
+<h3>OGSOA-GRO viewpoint planning</h3>
+<ul>
+<li><strong>Source directory</strong>  <a href="./duration%26energy_consumption/ogsoa_gro/"><code>duration&amp;energy_consumption/ogsoa_gro/</code></a></li>
+</ul>
+<h3>PTZ-NOVA viewpoint planning</h3>
+<ul>
+<li><strong>Source directory</strong>  <a href="./duration%26energy_consumption/ptz-nova/"><code>duration&amp;energy_consumption/ptz-nova/</code></a></li>
+</ul>
+<p><a id="section-4-2-1"></a></p>
+<h2>4.2.1 Evaluation of single-target layered modeling</h2>
+<p>Sections 4.2.1–4.2.3 use the same script. Each section links to its corresponding table or figure.</p>
+<h3>Table I · Single-target modeling</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./utils/run_capture_geometry_421_423_windows_ieee_v3_beam_timing_candidate_only_fast_keep_all_z.py"><code>utils/run_capture_geometry_421_423_windows_ieee_v3_beam_timing_candidate_only_fast_keep_all_z.py</code></a></li>
+<li><strong>Table I</strong>  <a href="./utils/capture_geometry_exp_ieee_beam/table_I_single_target_modeling.csv"><code>utils/capture_geometry_exp_ieee_beam/table_I_single_target_modeling.csv</code></a></li>
+</ul>
+<p><a id="section-4-2-2"></a></p>
+<h2>4.2.2 Evaluation of overlap-feasible candidate generation</h2>
+<h3>Figure 2a · Overlap-feasible candidates</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./utils/run_capture_geometry_421_423_windows_ieee_v3_beam_timing_candidate_only_fast_keep_all_z.py"><code>utils/run_capture_geometry_421_423_windows_ieee_v3_beam_timing_candidate_only_fast_keep_all_z.py</code></a></li>
+<li><strong>Figure 2a</strong>  <a href="./utils/capture_geometry_exp_ieee_beam/figure_2a_candidate_results.png"><code>utils/capture_geometry_exp_ieee_beam/figure_2a_candidate_results.png</code></a></li>
+</ul>
+<p><a id="section-4-2-3"></a></p>
+<h2>4.2.3 Evaluation of compact capture set organization</h2>
+<h3>Figure 2b · Compact capture sets</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./utils/run_capture_geometry_421_423_windows_ieee_v3_beam_timing_candidate_only_fast_keep_all_z.py"><code>utils/run_capture_geometry_421_423_windows_ieee_v3_beam_timing_candidate_only_fast_keep_all_z.py</code></a></li>
+<li><strong>Figure 2b</strong>  <a href="./utils/capture_geometry_exp_ieee_beam/figure_2b_snapshot_results.png"><code>utils/capture_geometry_exp_ieee_beam/figure_2b_snapshot_results.png</code></a></li>
+</ul>
+<p><a id="section-4-2-4"></a></p>
+<h2>4.2.4 Validation of candidate generation and capture set organization</h2>
+<h3>Candidate generation</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./utils/run_candidate_validation.py"><code>utils/run_candidate_validation.py</code></a></li>
+<li><strong>Results</strong>  <a href="./utils/candidate_validation_results_v2/"><code>utils/candidate_validation_results_v2/</code></a></li>
+<li><strong>Manuscript table</strong>  <a href="./utils/candidate_validation_results_v2/paper_table.csv"><code>utils/candidate_validation_results_v2/paper_table.csv</code></a></li>
+<li><strong>Summary</strong>  <a href="./utils/candidate_validation_results_v2/summary.csv"><code>utils/candidate_validation_results_v2/summary.csv</code></a></li>
+<li><strong>Scene metrics</strong>  <a href="./utils/candidate_validation_results_v2/scene_metrics.csv"><code>utils/candidate_validation_results_v2/scene_metrics.csv</code></a></li>
+</ul>
+<h3>Comparison with Merati grouping</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./utils/run_merati_grouping_comparison.py"><code>utils/run_merati_grouping_comparison.py</code></a></li>
+<li><strong>Results</strong>  <a href="./utils/merati_grouping_results_v2/"><code>utils/merati_grouping_results_v2/</code></a></li>
+<li><strong>Summary</strong>  <a href="./utils/merati_grouping_results_v2/summary.csv"><code>utils/merati_grouping_results_v2/summary.csv</code></a></li>
+<li><strong>Scene metrics</strong>  <a href="./utils/merati_grouping_results_v2/scene_metrics.csv"><code>utils/merati_grouping_results_v2/scene_metrics.csv</code></a></li>
+</ul>
+<p><a id="section-4-3"></a></p>
+<h2>4.3 Evaluation of PTZ capture planning</h2>
+<h3>Planning experiments</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./ptz_review_experiments_formal%20%281%29.py"><code>ptz_review_experiments_formal (1).py</code></a></li>
+<li><strong>Results</strong>  <a href="./ptz_review_experiments/"><code>ptz_review_experiments/</code></a></li>
+<li><strong>Experimental runs</strong>  <a href="./ptz_review_experiments/review_v1/"><code>ptz_review_experiments/review_v1/</code></a></li>
+<li><strong>Shared scenes</strong>  <a href="./ptz_review_experiments/shared_scenes_v1/"><code>ptz_review_experiments/shared_scenes_v1/</code></a></li>
+</ul>
+<h3>Analysis of planning results</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./ptz43_analysis.py"><code>ptz43_analysis.py</code></a></li>
+<li><strong>Results</strong>  <a href="./ptz43_output/"><code>ptz43_output/</code></a></li>
+<li><strong>Tables</strong>  <a href="./ptz43_output/tables43/"><code>ptz43_output/tables43/</code></a></li>
+<li><strong>Figures</strong>  <a href="./ptz43_output/figures43/"><code>ptz43_output/figures43/</code></a></li>
+</ul>
+<p><a id="section-4-4"></a></p>
+<h2>4.4 Field evaluation of multi-target capture</h2>
+<h3>Field measurements</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./labelme_capture_statistics.py"><code>labelme_capture_statistics.py</code></a></li>
+<li><strong>Results</strong>  <a href="./%E5%83%8F%E7%B4%A0%E7%BB%9F%E8%AE%A1/json_data/%E7%BB%9F%E8%AE%A1%E7%BB%93%E6%9E%9C/"><code>像素统计/json_data/统计结果/</code></a></li>
+<li><strong>Field evaluation workbook</strong>  <a href="./%E5%83%8F%E7%B4%A0%E7%BB%9F%E8%AE%A1/json_data/%E7%BB%9F%E8%AE%A1%E7%BB%93%E6%9E%9C/field_evaluation_summary.xlsx"><code>像素统计/json_data/统计结果/field_evaluation_summary.xlsx</code></a></li>
+</ul>
+<p><a id="section-4-5"></a></p>
+<h2>4.5 Evaluation of cross-view counting</h2>
+<h3>YOLOv8n detection on zoomed-in field images</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./yolov8n_evaluate.py"><code>yolov8n_evaluate.py</code></a></li>
+<li><strong>Results</strong>  <a href="./val/"><code>val/</code></a></li>
+</ul>
+<p>Both evaluations used YOLOv8n (<code>yolov8n.pt</code>) with an input size of 640 on a CPU running Ultralytics 8.3.203. The cattle and horse evaluation pooled classes 17 and 19 into a single target class. The waterbird evaluation used class 14 (bird).</p>
+<h4>Validation images</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scene</th>
+<th align="right">All images</th>
+<th align="right">With targets</th>
+<th align="right">Without targets</th>
+<th align="right">Annotated objects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cattle and horses</td>
+<td align="right">92</td>
+<td align="right">91</td>
+<td align="right">1</td>
+<td align="right">565</td>
+</tr>
+<tr>
+<td>Waterbirds</td>
+<td align="right">349</td>
+<td align="right">337</td>
+<td align="right">12</td>
+<td align="right">2524</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right">441</td>
+<td align="right">428</td>
+<td align="right">13</td>
+<td align="right">3089</td>
+</tr>
+</tbody>
+</table></div>
+<p>In 13 images, the targets had left the field of view by the time the camera captured the image. We retained these images as negative samples. In each summary, <code>images</code> counts all validation images and <code>official_summary[0].Images</code> matches the number with annotated targets.</p>
+<h4>Detection performance</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scene</th>
+<th align="right">Confidence threshold</th>
+<th align="right">Precision</th>
+<th align="right">Recall</th>
+<th align="right">F1</th>
+<th align="right">mAP@0.50</th>
+<th align="right">mAP@0.50:0.95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cattle and horses</td>
+<td align="right">0.05</td>
+<td align="right">0.9416</td>
+<td align="right">0.9137</td>
+<td align="right">0.9275</td>
+<td align="right">0.9659</td>
+<td align="right">0.7836</td>
+</tr>
+<tr>
+<td>Waterbirds</td>
+<td align="right">0.10</td>
+<td align="right">0.8115</td>
+<td align="right">0.6565</td>
+<td align="right">0.7258</td>
+<td align="right">0.7680</td>
+<td align="right">0.5468</td>
+</tr>
+</tbody>
+</table></div>
+<p>The metrics above follow the per-class summaries, rounded to four decimal places. The evaluation script currently selects the waterbird configuration. The adjacent commented block contains the cattle and horse settings.</p>
+<p><strong>Cattle and horses</strong></p>
+<ul>
+<li><strong>Evaluation summary</strong>  <a href="./val/20261203_174707_452472/summary.json"><code>val/20261203_174707_452472/summary.json</code></a></li>
+<li><strong>Image manifest</strong>  <a href="./val/20261203_174707_452472/dataset/image_manifest.json"><code>val/20261203_174707_452472/dataset/image_manifest.json</code></a></li>
+</ul>
+<p><strong>Waterbirds</strong></p>
+<ul>
+<li><strong>Evaluation summary</strong>  <a href="./val/20261203_183026_388880/summary.json"><code>val/20261203_183026_388880/summary.json</code></a></li>
+<li><strong>Image manifest</strong>  <a href="./val/20261203_183026_388880/dataset/image_manifest.json"><code>val/20261203_183026_388880/dataset/image_manifest.json</code></a></li>
+</ul>
+<h3>Wide-view area covered by zoomed-in images</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./run_scene_area_coverage.py"><code>run_scene_area_coverage.py</code></a></li>
+<li><strong>Waterbirds</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE/%E6%B0%B4%E9%B8%9F/area_coverage/"><code>计数数据/原始数据/水鸟/area_coverage/</code></a></li>
+<li><strong>Scene coverage</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE/%E6%B0%B4%E9%B8%9F/area_coverage/area_coverage_20261021_154319_091132/scene_area_coverage.csv"><code>计数数据/原始数据/水鸟/area_coverage/area_coverage_20261021_154319_091132/scene_area_coverage.csv</code></a></li>
+<li><strong>Cattle and horses</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE/%E7%89%9B%E9%A9%AC/area_coverage/"><code>计数数据/原始数据/牛马/area_coverage/</code></a></li>
+<li><strong>Scene coverage</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE/%E7%89%9B%E9%A9%AC/area_coverage/area_coverage_20261021_162010_999031/scene_area_coverage.csv"><code>计数数据/原始数据/牛马/area_coverage/area_coverage_20261021_162010_999031/scene_area_coverage.csv</code></a></li>
+</ul>
+<h3>Slicing aided hyper inference (SAHI) baseline</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./run_sahi_counting_baseline.py"><code>run_sahi_counting_baseline.py</code></a></li>
+<li><strong>Results</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/sahi_counting_results/"><code>计数数据/sahi_counting_results/</code></a></li>
+<li><strong>Baseline metrics</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/sahi_counting_results/scan_20261203_145513_239172/counting_metrics.csv"><code>计数数据/sahi_counting_results/scan_20261203_145513_239172/counting_metrics.csv</code></a></li>
+</ul>
+<h3>Task-level counting errors against two manual references</h3>
+<ul>
+<li><strong>Waterbirds</strong>  <a href="./Cross-View%20Spherical%20Deduplication%20for%20Category-wise%20Counting%E2%80%94%E2%80%94bird.py"><code>Cross-View Spherical Deduplication for Category-wise Counting——bird.py</code></a></li>
+<li><strong>Cattle and horses</strong>  <a href="./Cross-View%20Spherical%20Deduplication%20for%20Category-wise%20Counting%E2%80%94%E2%80%94niuma.py"><code>Cross-View Spherical Deduplication for Category-wise Counting——niuma.py</code></a></li>
+<li><strong>Error analysis</strong>  <a href="./analyze_counting_revision.py"><code>analyze_counting_revision.py</code></a></li>
+<li><strong>Counting analysis</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/counting_revision_results2/"><code>计数数据/counting_revision_results2/</code></a></li>
+<li><strong>Metrics</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/counting_revision_results2/analysis_20261203_145108_055653/counting_metrics_all.csv"><code>计数数据/counting_revision_results2/analysis_20261203_145108_055653/counting_metrics_all.csv</code></a></li>
+<li><strong>Errors by task</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/counting_revision_results2/analysis_20261203_145108_055653/per_task_counting_errors.csv"><code>计数数据/counting_revision_results2/analysis_20261203_145108_055653/per_task_counting_errors.csv</code></a></li>
+<li><strong>Observer agreement</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/counting_revision_results2/analysis_20261203_145108_055653/observer_agreement.csv"><code>计数数据/counting_revision_results2/analysis_20261203_145108_055653/observer_agreement.csv</code></a></li>
+<li><strong>SAHI metrics</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/sahi_counting_results/scan_20261203_145513_239172/counting_metrics.csv"><code>计数数据/sahi_counting_results/scan_20261203_145513_239172/counting_metrics.csv</code></a></li>
+</ul>
+<h3>Cross-view association accuracy for cattle and horses</h3>
+<ul>
+<li><strong>Script</strong>  <a href="./run_association_pilot_niuma.py"><code>run_association_pilot_niuma.py</code></a></li>
+<li><strong>Results</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE/%E7%89%9B%E9%A9%AC/association_batch/batch_metadata_20261023_184943_767871/"><code>计数数据/原始数据/牛马/association_batch/batch_metadata_20261023_184943_767871/</code></a></li>
+<li><strong>Batch manifest</strong>  <a href="./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE/%E7%89%9B%E9%A9%AC/association_batch/batch_metadata_20261023_184943_767871/batch_manifest.json"><code>计数数据/原始数据/牛马/association_batch/batch_metadata_20261023_184943_767871/batch_manifest.json</code></a></li>
+</ul><footer><a href="#contents">Back to contents</a></footer></main></html>

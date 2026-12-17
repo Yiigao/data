@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTZ · 智能抓拍控制台</title>
+<link rel="stylesheet" href="/static/style.css">
+
+<body>
+    <header>
+        <div class="brand">◉ <b>PTZ</b><span>智能抓拍控制台</span></div><span id="connection">正在连接服务</span>
+    </header>
+    <main>
+        <div class="title">
+            <div><small>MONOCULAR CAPTURE WORKSPACE</small>
+                <h1>场景抓拍工作台</h1>
+                <p>调整视角，规划抓拍，按任务追踪每一个目标。</p>
+            </div><span class="tag">单目云台 · 远程控制</span>
+        </div>
+        <div class="layout">
+            <section>
+                <div class="panel">
+                    <div class="panelhead">
+                        <h2>实时画面</h2><button id="toggleVideo" type="button">开启预览</button> <span id="liveStatus">预览已关闭</span>
+                    </div>
+                    <div class="viewport"><img id="live" alt="等待相机实时画面">
+                        <div id="videoMessage">预览默认关闭，实验期间无需开启。</div>
+                    </div>
+                    <div class="controls">
+                        <div><label for="duration">单次转动时长 / 秒</label><input id="duration" type="number" min="0.05"
+                                max="5" value="0.3" step="any" required></div>
+                        <div class="pad"><button data-dir="up" aria-label="向上">↑</button>
+                            <div><button data-dir="left" aria-label="向左">←</button><span>PTZ</span><button
+                                    data-dir="right" aria-label="向右">→</button></div><button data-dir="down"
+                                aria-label="向下">↓</button>
+                        </div>
+                        <div class="zoom"><button data-dir="zoomin">＋ 放大</button><button data-dir="zoomout">－
+                                缩小</button></div>
+                        <p id="position">点击方向键进行定时转动</p>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panelhead">
+                        <h2>检测结果</h2><span id="taskStage">尚未选择任务</span>
+                    </div>
+                    <div class="result"><img id="detection" hidden alt="广角目标检测结果">
+                        <p id="emptyResult">启动抓拍后，检测图片将显示在这里</p>
+                    </div>
+                    <div class="metrics">
+                        <div><small>广角检测目标</small><b id="detCount">—</b></div>
+                        <div><small>细节抓拍进度</small><b id="progress">—</b></div>
+                        <div><small>去重后计数</small><b id="count">—</b></div>
+                    </div>
+                    <p id="taskError" role="alert"></p>
+                    <div id="classCounts"></div>
+                    <div id="gallery"></div>
+                </div>
+            </section>
+            <aside>
+                <form id="params" class="panel">
+                    <div class="panelhead">
+                        <h2>抓拍参数</h2><span>PARAMETERS</span>
+                    </div>
+                    <div class="formbody"><label>YOLO 检测类别<input id="classes" value="39"
+                                placeholder="如 0,14,39；留空检测全部"></label><small>多个类别用逗号分隔，留空代表全部类别</small>
+                        <div class="row"><label>检测置信度<input id="confidence" type="number" value="0.1" min="0" max="1"
+                                    required step="any"></label><label>检测 IoU<input id="iou" type="number" value="0.7"
+                                    min="0" max="1" required step="any"></label></div>
+                        <div class="row"><label>推理尺寸<input id="imgsz" type="number" value="1280" min="320" max="4096"
+                                    required step="1"></label><label>最小成像占比<input id="ratio" type="number" value="0.02"
+                                    min="0" max="1" required step="any"></label></div>
+                        <hr><label class="toggle"><span>启用细节图计数</span><input id="countEnabled" type="checkbox"></label>
+                        <p>根据本任务的细节图，按拍摄时的 PTZ 与视场角进行球面去重。</p>
+                        <div class="row"><label>计数置信度<input id="countConfidence" type="number" value="0.25" min="0"
+                                    max="1" required step="any"></label><label>球面重叠阈值 τ<input id="dedup" type="number"
+                                    value="0.1" min="0" max="1" required step="any"></label></div>
+                        <p>τ 为交集面积 ÷ 较小框的球面面积（0–1）；达到阈值后参与跨图同类去重匹配。</p><button id="start" class="primary"
+                            type="submit">▶ 启动抓拍</button>
+                        <p id="formMessage" role="status">每次启动将创建独立任务目录</p>
+                    </div>
+                </form>
+                <div class="panel">
+                    <div class="panelhead">
+                        <h2>任务记录</h2><span id="historyCount">0 个任务</span>
+                    </div>
+                    <div class="formbody"><button id="refreshTasks" type="button">刷新状态</button><label><input id="autoRefresh" type="checkbox"> 每5秒自动刷新状态</label></div>
+                    <div id="history">
+                        <p>暂无任务</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+    <div id="toast" role="alert" hidden></div>
+    <script src="/static/app.js?v=manual-preview-20261116"></script>
+</body>
+
+</html>

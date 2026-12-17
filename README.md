@@ -207,3 +207,8 @@ The metrics above follow the per-class summaries, rounded to four decimal places
 - **Script**  [`run_association_pilot_niuma.py`](./run_association_pilot_niuma.py)
 - **Results**  [`计数数据/原始数据/牛马/association_batch/batch_metadata_20261023_184943_767871/`](./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE/%E7%89%9B%E9%A9%AC/association_batch/batch_metadata_20261023_184943_767871/)
 - **Batch manifest**  [`计数数据/原始数据/牛马/association_batch/batch_metadata_20261023_184943_767871/batch_manifest.json`](./%E8%AE%A1%E6%95%B0%E6%95%B0%E6%8D%AE/%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE/%E7%89%9B%E9%A9%AC/association_batch/batch_metadata_20261023_184943_767871/batch_manifest.json)
+
+## Camera setup
+
+Set CAMERA_IP, CAMERA_USER_NAME and CAMERA_PASSWORD in the process environment before running camera scripts. Keep credentials outside Git.
+Install the vendor HCNetSDK libraries under the corresponding device_driver/lib directory. Model weights, datasets and generated results are kept locally.
