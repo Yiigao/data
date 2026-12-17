@@ -212,3 +212,11 @@ The metrics above follow the per-class summaries, rounded to four decimal places
 
 Set CAMERA_IP, CAMERA_USER_NAME and CAMERA_PASSWORD in the process environment before running camera scripts. Keep credentials outside Git.
 Install the vendor HCNetSDK libraries under the corresponding device_driver/lib directory. Model weights, datasets and generated results are kept locally.
+
+## 实验数据与结果
+
+[完整实验归档（GitHub Releases）](https://github.com/Yiigao/data/releases/tag/experiments-29977f7) 包含 80,285 个文件，分为 50 个独立 ZIP。下载约 14 GB，解压后约 38 GB。直接克隆仓库只会获得代码。
+
+- 按需下载时，请在[文件清单](https://github.com/Yiigao/data/releases/download/experiments-29977f7/manifest.tsv)中搜索原路径，再下载对应的 ZIP。
+- 批量下载时，请用 Python 3.8 或以上版本运行[下载脚本](https://github.com/Yiigao/data/releases/download/experiments-29977f7/download_experiments.py)。脚本自动校验 SHA-256，重新运行会跳过已校验的文件。
+- 将所有 ZIP 解压到同一个空目录，保留各包内的相对路径。
